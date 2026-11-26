@@ -2,7 +2,6 @@
 @section('title', 'Online Chess Classes for Intermediate - Archer Chess Academy')
 @section('description', 'Join live online intermediate chess classes with FIDE-rated coaches. Master tactics, endgames & strategy. Book a free trial class today!')
 @section('head')
-    <link rel="canonical" href="https://www.archerchessacademy.com/online-chess-course-for-intermediate">
     <script type="application/ld+json">
     {
         "@@context": "https://schema.org",

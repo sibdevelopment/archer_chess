@@ -3,6 +3,9 @@
 @section('title')
 Thankyou | ArcherKids
 @endsection
+@section('robots')
+<meta name="robots" content="noindex, follow">
+@endsection
 @section('content')
 
 <style>

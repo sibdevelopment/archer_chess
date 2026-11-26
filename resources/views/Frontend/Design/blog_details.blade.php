@@ -1,9 +1,69 @@
 @extends('layouts.revamp')
 @section('title', $blog->meta_title ?: $blog->title)
 @section('content')
+    @php
+        $schemaImage = $blog->cover_img ?: $blog->main_img;
+        $schemaImageUrl = null;
+
+        if ($schemaImage) {
+            $schemaImageUrl = str_starts_with($schemaImage, 'http')
+                ? $schemaImage
+                : (str_starts_with($schemaImage, '/')
+                    ? asset($schemaImage)
+                    : asset(Storage::url($schemaImage)));
+        }
+
+        $publishedAt = $blog->created_at
+            ? $blog->created_at->copy()->timezone(config('app.timezone'))->toIso8601String()
+            : ($blog->date
+                ? \Carbon\Carbon::parse($blog->date, config('app.timezone'))->startOfDay()->toIso8601String()
+                : null);
+        $modifiedAt = $blog->updated_at
+            ? $blog->updated_at->copy()->timezone(config('app.timezone'))->toIso8601String()
+            : $publishedAt;
+        $schemaDescription = trim(
+            html_entity_decode(strip_tags($blog->meta_description ?: $blog->short_description)),
+            " \t\n\r\0\x0B\""
+        );
+        $blogDescription = preg_replace(
+            '#<script\b[^>]*type=["\']application/ld\+json["\'][^>]*>.*?</script>#is',
+            '',
+            $blog->description ?? ''
+        );
+        $blogDescription = preg_replace('/<(\/?)h[1-6]\b/i', '<$1h2', $blogDescription);
+
+        $blogPostingSchema = array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'BlogPosting',
+            'mainEntityOfPage' => [
+                '@type' => 'WebPage',
+                '@id' => route('blog.details', ['slug' => $blog->slug]),
+            ],
+            'headline' => $blog->title,
+            'description' => $schemaDescription,
+            'image' => $schemaImageUrl,
+            'author' => [
+                '@type' => 'Organization',
+                'name' => 'Archer Chess Academy',
+                'url' => url('/'),
+            ],
+            'publisher' => [
+                '@type' => 'Organization',
+                'name' => 'Archer Chess Academy',
+                'url' => url('/'),
+                'logo' => [
+                    '@type' => 'ImageObject',
+                    'url' => asset('frontend1/tcul-img/img/archer-new-logo.png'),
+                ],
+            ],
+            'datePublished' => $publishedAt,
+            'dateModified' => $modifiedAt,
+        ], static fn ($value) => $value !== null && $value !== '');
+    @endphp
     @push('meta')
         <meta name="title" content="{{ $blog->meta_title ?: $blog->title }}" />
         <meta name="description" content="{{ $blog->meta_description ?: $blog->short_description }}" />
+        <script type="application/ld+json">{!! json_encode($blogPostingSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
     @endpush
     <style>
         @media (max-width: 767px) {
@@ -36,7 +96,7 @@
                 <div class="row justify-content-center">
                     <div class="col-lg-8">
                         <div>
-                            <p class="text-center tw-mb-6 text-neutral-950 h3">Blog Details</p>
+                            <h1 class="text-center tw-mb-6 text-neutral-950 h3">Blog Details</h1>
                             <ul class="d-flex align-items-center justify-content-center tw-gap-4">
                                 <li><a href="{{ route('home') }}" class="text-main-600 hover-text-main-700 tw-text-405">
                                         <i class="las la-home"></i> Home</a></li>
@@ -44,7 +104,7 @@
                                 <li><a href="{{ route('blog') }}"
                                         class="text-main-600 hover-text-main-700 tw-text-405">Blogs</a></li>
                                 <li><i class="text-main-600 hover-text-main-700 tw-text-405">/</i></li>
-                                <li><span class="text-main-600 hover-text-main-700 tw-text-405">Details</span></li>
+                                <li><span class="text-main-600 hover-text-main-700 tw-text-405">{{ $blog->title }}</span></li>
                             </ul>
                         </div>
                     </div>
@@ -81,11 +141,11 @@
                                 <span class="fw-normal tw-text-4 text-paragraph-500">{{ $blog->label }}</span>
                             @endif
                         </div>
-                        <h1 class="fw-bold text-neutral-950 tw-text-44-px tw-mb-6">
+                        <h2 class="fw-bold text-neutral-950 tw-text-44-px tw-mb-6">
                             {{ $blog->title }}
-                        </h1>
+                        </h2>
                         <template id="{{ $descriptionTemplateId }}">
-                            {!! preg_replace('/<(\/?)h[1-6]\b/i', '<$1h2', $blog->description) !!}
+                            {!! $blogDescription !!}
                         </template>
                         <iframe id="{{ $descriptionFrameId }}" class="revamp-blog-description-frame tw-mb-7"
                             title="{{ $blog->title }} content" loading="lazy"

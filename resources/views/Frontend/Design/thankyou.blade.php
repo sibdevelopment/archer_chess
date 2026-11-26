@@ -1,5 +1,6 @@
 @extends('layouts.revamp')
 @section('title', 'Thank You | ArcherKids')
+@section('robots', 'noindex, follow')
 
 @push('meta')
     <meta name="description" content="Thank you for booking a trial class with Archer Chess Academy." />

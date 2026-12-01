@@ -1558,10 +1558,15 @@
                 <div class="feature-instructors" style="padding-top: 0px !important;">
                     <div class="owl-carousel instructors-course owl-theme aos" data-aos="fade-up">
                         @foreach ($meetourkids as $kid)
+                            @php
+                                $kidAltText = $kid->title
+                                    ? trim($kid->title) . ' - Archer Chess Academy student'
+                                    : 'Archer Chess Academy student';
+                            @endphp
                             <div class="instructors-widget">
                                 <div class="instructors-img ">
                                     <a href="#kid">
-                                        <img class="img-fluid" loading="lazy" alt="Img"
+                                        <img class="img-fluid" loading="lazy" alt="{{ $kidAltText }}"
                                             src="{{ asset(Storage::url($kid->image)) }}">
                                     </a>
                                 </div>

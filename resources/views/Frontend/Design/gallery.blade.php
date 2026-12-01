@@ -53,10 +53,13 @@
                 @foreach(($meetourkids ?? collect()) as $kid)
                     @php
                         $kidImageUrl = $kid->image ? asset('storage/' . $kid->image) : '/frontend1/tcul-img/gallery/gallery1.png';
+                        $kidAltText = $kid->title
+                            ? trim($kid->title) . ' - Archer Chess Academy student'
+                            : 'Archer Chess Academy student';
                     @endphp
                     <div class="col-lg-4 col-md-6 archer-kid-gallery-item">
                         <a href="{{ $kidImageUrl }}" class="gallery-thumb gallery-popup d-block">
-                            <img src="{{ $kidImageUrl }}" alt="{{ $kid->name ?: 'Archer Kid' }}"
+                            <img src="{{ $kidImageUrl }}" alt="{{ $kidAltText }}"
                                 class="w-100 square-img" style="aspect-ratio:1/1;object-fit:cover;">
                         </a>
                     </div>

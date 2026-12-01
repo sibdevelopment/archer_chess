@@ -8,7 +8,6 @@
 		<meta name="MobileOptimized" content="width" />
 		<meta name="description" content="Staff and admin login for Archer Chess Academy. Sign in with your registered email and password to access the admin dashboard and manage classes." />
 		<meta name="author" content="" />
-		<meta name="keywords" content="Mordenize" />
 		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
 		<!-- <link rel="shortcut icon" type="image/png" href="/backend/dist/images/logos/favicon.ico" /> -->
 		<link  id="themeColors"  rel="stylesheet" href="/backend/dist/css/style.min.css" />

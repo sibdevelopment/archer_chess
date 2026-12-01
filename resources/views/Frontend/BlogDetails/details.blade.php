@@ -10,12 +10,12 @@
             <div class="row">
                 <div class="col-md-12 col-12">
                     <div class="breadcrumb-list">
-                        <h2 class="breadcrumb-title">Blog Details</h2>
+                        <h1 class="breadcrumb-title">Blog Details</h1>
                         <nav aria-label="breadcrumb" class="page-breadcrumb">
                             <ol class="breadcrumb">
                                 <li class="breadcrumb-item"><a href="/">Home</a></li>
                                 <li class="breadcrumb-item"><a href="/blog">Blogs</a></li>
-                                <li class="breadcrumb-item active" aria-current="page">Blog Details</li>
+                                <li class="breadcrumb-item active" aria-current="page">{{ $blog->title }}</li>
                             </ol>
                         </nav>
                     </div>

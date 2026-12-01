@@ -1,6 +1,6 @@
 # Archer Chess Academy
 
-> Archer Chess Academy is an online chess coaching academy offering structured online chess classes for kids aged 4–15. Our online chess tutors provide chess training for students of beginner, intermediate, advanced, and master levels. We offer online chess classes worldwide, serving students in India, USA, UK, Indonesia, Brazil, the Philippines, France, Russia, Türkiye, Canada, UAE, Australia, Singapore, New Zealand and and 20+ other countries.
+> Archer Chess Academy is an online chess coaching academy offering structured online chess classes for kids aged 4–15. Our online chess tutors provide chess training for students of beginner, intermediate, advanced, and master levels. We offer online chess classes worldwide, serving students in India, USA, UK, Indonesia, Brazil, the Philippines, France, Russia, Turkiye, Canada, UAE, Australia, Singapore, New Zealand and and 20+ other countries.
 
 
 ## Key Pages
@@ -12,13 +12,39 @@
  and .
 - [Advanced Level](https://www.archerchessacademy.com/online-chess-classes-for-advanced): Advanced tactics, calculation, openings, positional play, endgames, and tournament preparation.
 - [Expert Level](https://www.archerchessacademy.com/online-chess-classes-for-expert): Expert calculation, decision-making, exchanges, fortress defence, piece improvement, and exploiting weaknesses.
-- [Online Chess Classes](https://archerchessacademy.com/online-chess-classes): Country and city-specific chess class pages.
+- [Online Chess Classes](https://www.archerchessacademy.com/online-chess-classes): Country and city-specific chess class pages.
+- [Our FIDE-Rated Online Chess Coaches](https://www.archerchessacademy.com/chess-coaches)
+- [Online Chess Coaches](https://www.archerchessacademy.com/chess-coaches)
 - [Blog](https://www.archerchessacademy.com/blog): Chess analysis blog, guides, openings, tactics and strategy.
 - [Contact](https://www.archerchessacademy.com/contact): Get in touch or book a free demo.
 
 ## Blog Posts
 
-- [title](link)
+- [The Legal Trap: A Classic Checkmate in the Opening](https://www.archerchessacademy.com/blog/legal-trap-in-chess)
+- [Top 5 Chess Academies in India](https://www.archerchessacademy.com/blog/top-5-chess-academies-in-india)
+- [A Complete Guide to Learning the Top 10 Fastest Checkmates](https://www.archerchessacademy.com/blog/a-complete-guide-to-learning-the-top-10-fastest-checkmates)
+- [Alekhine's Gun: Double the Firepower](https://www.archerchessacademy.com/blog/alekhines-gun-chess-tactic)
+- [The Poisoned Pawn: A Risky Temptation in Chess Openings](https://www.archerchessacademy.com/blog/poisoned-pawn-in-chess-openings)
+- [Endgame Magic: The Lucena and Philidor Positions Explained](https://www.archerchessacademy.com/blog/lucena-philidor-chess-endgames)
+- [The Battery: Doubling Up for Maximum Pressure in Chess](https://www.archerchessacademy.com/blog/battery-tactic-in-chess)
+- [The Elephant Trap: A Classic Trick in the Queen’s Gambit Declined](https://www.archerchessacademy.com/blog/elephant-trap-chess)
+- [The Desperado: Turning Losses into Tactical Wins](https://www.archerchessacademy.com/blog/desperado-chess-tactic)
+- [The Arabian Mate: A Classic Checkmate Pattern Every Kid Should Know](https://www.archerchessacademy.com/blog/arabian-mate-checkmate-pattern)
+- [Archer Chess Academy – Building Smart Minds Through Chess](https://www.archerchessacademy.com/blog/archer-chess-academy-building-smart-minds-through-chess)
+- [Rook Lift: Turning Defense into Attack](https://www.archerchessacademy.com/blog/rook-lift-chess-tactic)
+- [The Art of Prophylaxis: Thinking Like a Grandmaster](https://www.archerchessacademy.com/blog/art-of-prophylaxis-chess-grandmaster)
+- [Damiano's Mate: The Power of Queen and Pawn Coordination](https://www.archerchessacademy.com/blog/damianos-mate-chess-pattern)
+- [Why Archer Chess Academy is Best for Beginner and Intermediate Chess Players](https://www.archerchessacademy.com/blog/why-archer-chess-academy-is-best-for-beginner-and-intermediate-chess-players)
+- [Child Development](https://www.archerchessacademy.com/blog/child-development)
+- [Anderssen’s Mate: The Rook and Bishop Checkmate](https://www.archerchessacademy.com/blog/anderssens-mate-checkmate-pattern)
+- [Quiet Moves in Chess: Winning Without the Drama](https://www.archerchessacademy.com/blog/quiet-moves-in-chess)
+- [Zwischenzug: The Surprising Intermediate Move in Chess](https://www.archerchessacademy.com/blog/zwischenzug-the-surprising-intermediate-move-in-chess)
+- [The Opposition: A Key Endgame Concept Every Kid Should Learn](https://www.archerchessacademy.com/blog/opposition-endgame-concept-chess)
+- [The Fishing Pole Trap: A Sneaky Weapon in the Ruy López](https://www.archerchessacademy.com/blog/fishing-pole-trap-chess)
+- [Discovered Attack in Chess: The Hidden Power Play](https://www.archerchessacademy.com/blog/discovered-attack-in-chess)
+- [Why Archer Chess Academy is the Best Online Chess Class in the World — A Gift for Every Child](https://www.archerchessacademy.com/blog/best-online-chess-classes-for-kids)
+- [What is Vukovic Mate? Learn this Elegant Chess Pattern.](https://www.archerchessacademy.com/blog/what-is-vukovic-mate)
+- [Opposition in King Endgames: The Silent Battle for Control](https://www.archerchessacademy.com/blog/opposition-king-endgames)
 
 
 ## Optional

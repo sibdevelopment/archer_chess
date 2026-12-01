@@ -7,9 +7,8 @@
     <meta name="description" content="@yield('description', 'Archers Chess Academy is an online chess learning platform dedicated to providing high-quality chess education to students of all ages and skill levels.')">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @stack('meta')
-    <meta name="keywords"
-        content="Archers Chess Academy, Chess Learning, Online Chess Education, Chess Coaching, Chess Lessons, Chess Community, Chess Skills, Strategic Thinking, Chess Curriculum">
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="@yield('robots', 'index, follow')">
+    <link rel="canonical" href="@yield('canonical', url()->current())">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Google Tag Manager -->
     <script>
@@ -545,15 +544,6 @@
                                     support@archerchessacademy.com
                                 </a>
                             </div>
-                            <div class="d-flex align-items-center tw-gap-2 flex-wrap">
-                                <span
-                                    class="tw-w-8 tw-h-8 rounded-circle bg-main-two-600 d-flex align-items-center justify-content-center tw-text-base text-white">
-                                    <i class="ph-fill ph-map-pin"></i>
-                                </span>
-                                <span class="fw-normal tw-text-305 text-black hover-text-main-600 tw-duration-300">
-                                    Bhayandar West - 401101, Mumbai
-                                </span>
-                            </div>
                         </div>
                     </div>
                     <div class="d-flex align-items-center tw-gap-4 mobile-justify-btwn">
@@ -952,14 +942,6 @@
                                         Privacy Policy
                                     </a>
 
-                                    <a href="{{ route('shipping.policy') }}"
-                                        class="tw-text-4 text-paragraph-600 d-flex align-items-center tw-gap-2 hover-text-main-600 tw-duration-300">
-                                        <span class="tw-text-405">
-                                            <i class="ph-bold ph-caret-double-right"></i>
-                                        </span>
-                                        Shipping Policy
-                                    </a>
-
                                     <a href="{{ route('cookie.policy') }}"
                                         class="tw-text-4 text-paragraph-600 d-flex align-items-center tw-gap-2 hover-text-main-600 tw-duration-300">
                                         <span class="tw-text-405">
@@ -1055,14 +1037,6 @@
                                         Privacy Policy
                                     </a>
 
-                                    <a href="{{ route('shipping.policy') }}"
-                                        class="tw-text-4 text-paragraph-600 d-flex align-items-center tw-gap-2 hover-text-main-600 tw-duration-300">
-                                        <span class="tw-text-405">
-                                            <i class="ph-bold ph-caret-double-right"></i>
-                                        </span>
-                                        Shipping Policy
-                                    </a>
-
                                     <a href="{{ route('cookie.policy') }}"
                                         class="tw-text-4 text-paragraph-600 d-flex align-items-center tw-gap-2 hover-text-main-600 tw-duration-300">
                                         <span class="tw-text-405">
@@ -1109,7 +1083,7 @@
                     </div>
                     <span class="w-100 tw-border-primary-600 tw-mt-15 tw-mb-15"></span>
                     <div class="row gy-4">
-                        <div class="col-lg-3 col-md-6 col-6" data-aos="fade-up" data-aos-duration="600"
+                        <div class="col-lg-6 col-md-6 col-6" data-aos="fade-up" data-aos-duration="600"
                             data-aos-delay="100">
                             <div class="d-flex align-items-center tw-gap-4 flex-column flex-wrap">
                                 <span
@@ -1118,7 +1092,7 @@
                                 </span>
                                 <div class="text-center">
                                     <span class="fw-medium tw-text-4 text-paragraph-600 tw-mb-2">
-                                        Call Us 7/24
+                                        Call Us 24/7
                                     </span>
                                     <h2 class="h5">
                                         <a href="tel:+919152734675" class="fw-semibold text-neutral-950">
@@ -1128,7 +1102,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-lg-4 col-md-6 col-6" data-aos="fade-up" data-aos-duration="600"
+                        <div class="col-lg-6 col-md-6 col-6" data-aos="fade-up" data-aos-duration="600"
                             data-aos-delay="200">
                             <div class="d-flex align-items-center tw-gap-4 flex-column flex-wrap">
                                 <span
@@ -1144,25 +1118,6 @@
                                             support@archerchessacademy.com
                                         </a>
                                     </h2>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-5 col-md-6" data-aos="fade-up" data-aos-duration="600"
-                            data-aos-delay="300">
-                            <div class="d-flex align-items-center tw-gap-4 flex-column flex-wrap">
-                                <span
-                                    class="tw-w-15 tw-h-15 bg-pink-600 text-white d-flex align-items-center justify-content-center tw-text-7 rounded-circle">
-                                    <img src="/frontend1/assets/images/icon/footer-icon3.png" alt="icon">
-                                </span>
-                                <div class="text-center">
-                                    <span class="fw-medium tw-text-4 text-paragraph-600 tw-mb-2">
-                                        Address
-                                    </span>
-                                    <p class="fw-semibold text-neutral-950 h5">
-                                        Archer Chess Academy Pvt. Ltd. <br/>
-                                       5A, Shatrunjay Height Co-Op Housing Society, Near Kailash Mansarovar, Bhayandar West - 401101, Mumbai
-
-                                    </p>
                                 </div>
                             </div>
                         </div>

@@ -1,9 +1,6 @@
 @extends('layouts.revamp')
 @section('title', 'Online Chess Classes for Beginners - Archer Chess Academy')
 @section('description', 'Online chess classes for beginners aged 5+. Learn piece moves, castling, tactics and checkmates with experienced coaches. Book a free trial class.')
-@section('head')
-    <link rel="canonical" href="https://www.archerchessacademy.com/online-chess-classes-for-beginners">
-@endsection
 @section('content')
 
     <head>

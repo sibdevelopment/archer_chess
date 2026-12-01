@@ -8,11 +8,10 @@
     <meta name="viewport"
         content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no, shrink-to-fit=no" />
     <meta name="HandheldFriendly" content="true">
-    <meta name="keywords" content="" />
     <meta name="description" content="" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-video-preview:-1, max-image-preview:large" />
     <link rel="shortcut icon" type="image/x-icon" href="images/favicon.ico" />
-    <link rel="canonical" href="https://marketingexperts.in/projects/archer-chess/">
+    <link rel="canonical" href="{{ url()->current() }}">
     <meta property="og:url" content="https://marketingexperts.in/projects/archer-chess/">
     <meta property="og:title" content="">
     <meta property="og:description" content="">
@@ -1792,9 +1791,6 @@
                     <div class="col-lg-4 offset-lg-1">
                         <div class="footerColumn">
                             <h3 class="small_heading fontHeading fontWeight600">Contact</h3>
-                            <p class="text-white mt-lg-4 mt-3 d-flex"><i class="fa fa-map-marker-alt me-1"></i>
-                                <span class="d-inline-block ps-lg-2">5A,Shatrunjay Height Co-Op housing Society, Near
-                                    Kailash Mansarovar, Bhayandar West - 401101 Mumbai</span></p>
                             <p class="text-white mt-lg-4 mt-3"><i class="fa fa-envelope me-2"></i> <a
                                     href="mailto:support@archerchessacademy.com">support@archerchessacademy.com</a>
                             </p>

@@ -5,6 +5,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
     <title>{{ config('app.name') }}</title>
+    <link rel="canonical" href="@yield('canonical', url()->current())">
+    @yield('robots')
     @include('Frontend.partials.structured-data')
     <link rel="shortcut icon" type="image/x-icon" href="/frontend/tcul_img/home/archer_favicon.png">
     <link rel="stylesheet" href="/frontend/assets/css/bootstrap.min.css">
@@ -910,7 +912,6 @@
                                 <ul>
                                     <li><a href="/#trail_form">Book A Trial Class</a></li>
                                     <li><a href="{{ route('privacy') }}">Privacy Policy</a></li>
-                                    <li><a href="{{ route('shipping.policy') }}">Shipping Policy</a></li>
                                     <li><a href="{{ route('cookie.policy') }}">Cookie Policy</a></li>
                                     <li><a href="{{ route('terms') }}">Terms Of Service</a></li>
                                     <li><a href="{{ route('refund.policy') }}">Refund & Cancellation</a></li>
@@ -932,16 +933,13 @@
                             </div>
                         </div>
 
-                        <!-- Address -->
+                        <!-- Contact -->
                         <div class="col-lg-2 col-md-6 col-sm-6 col-12">
                             <div class="footer-widget footer-contact">
-                                <h2 class="footer-title">Address</h2>
+                                <h2 class="footer-title">Contact</h2>
                                 <div class="footer-contact-widget">
                                     <p style="color: white;"><img src="/frontend/assets/img/icon/award-new.svg">
                                         Archer Chess Academy Private Limited</p>
-                                    <p style="color: white;"><img src="/frontend/assets/img/icon/icon-20.svg"> 5A,
-                                        Shatrunjay Height Co-Op
-                                        Housing Society, Near Kailash Mansarovar, Bhayandar West - 401101, Mumbai</p>
                                     <p style="color: white;"><img src="/frontend/assets/img/icon/icon-19.svg"> <a
                                             href="mailto:support@archerchessacademy.com">support@archerchessacademy.com</a>
                                     </p>

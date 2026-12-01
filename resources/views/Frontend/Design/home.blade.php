@@ -1,6 +1,21 @@
 @extends('layouts.revamp')
-@section('title', 'Online Chess Classes for Kids - Archer Chess Academy')
+@section('title', 'Archer Chess Academy - Online Chess Classes for Kids | Learn Chess Online')
 @section('description', 'Live online chess classes for kids aged 5+ with FIDE-rated coaches and a Grandmaster. Small batches, weekly tournaments. Book a free trial class.')
+@push('meta')
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Archer Chess Academy">
+    <meta property="og:title" content="Archer Chess Academy - Online Chess Classes for Kids | Learn Chess Online">
+    <meta property="og:description" content="Live online chess classes for kids aged 5+ with FIDE-rated coaches and a Grandmaster. Small batches, weekly tournaments. Book a free trial class.">
+    <meta property="og:url" content="https://www.archerchessacademy.com/">
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Archer Chess Academy - Online Chess Classes for Kids | Learn Chess Online">
+    <meta name="twitter:description" content="Live online chess classes for kids aged 5+ with FIDE-rated coaches and a Grandmaster. Small batches, weekly tournaments. Book a free trial class.">
+    <meta name="twitter:image" content="https://www.archerchessacademy.com/frontend1/tcul-img/img/hero-section.png">
+    <meta name="twitter:image:alt" content="Young student learning chess online with a coach at Archer Chess Academy">
+@endpush
 @section('content')
     <style>
         html,
@@ -1240,10 +1255,15 @@
         <div class="swiper teacher-bottom-four-slider">
             <div class="swiper-wrapper">
                 @forelse(($meetourkids ?? collect()) as $kid)
+                    @php
+                        $kidAltText = $kid->title
+                            ? trim($kid->title) . ' - Archer Chess Academy student'
+                            : 'Archer Chess Academy student';
+                    @endphp
                     <div class="swiper-slide">
                         <div>
                             <img src="{{ $kid->image ? asset('storage/' . $kid->image) : '/frontend1/tcul-img/gallery/gallery1.png' }}"
-                                 alt="{{ $kid->name }}" loading="lazy" decoding="async"
+                                 alt="{{ $kidAltText }}" loading="lazy" decoding="async"
                                  style="width:100%;aspect-ratio:1/1;object-fit:cover;">
                             <h3 class="text-dark mt-3 h5">{{ $kid->name }}</h3>
                             @if($kid->title)

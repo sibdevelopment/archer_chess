@@ -66,6 +66,38 @@
         <script type="application/ld+json">{!! json_encode($blogPostingSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
     @endpush
     <style>
+        .blog-details-title {
+            font-size: clamp(1.75rem, 1.2rem + 3vw, 3.2rem);
+        }
+
+        .blog-details-breadcrumb {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: baseline !important;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .blog-details-breadcrumb > li:not(.blog-details-breadcrumb-current) {
+            flex: 0 0 auto;
+            white-space: nowrap;
+        }
+
+        .blog-details-breadcrumb-current {
+            flex: 0 1 auto;
+            min-width: 0;
+        }
+
+        .blog-details-breadcrumb-current > span {
+            display: -webkit-box;
+            overflow: hidden;
+            overflow-wrap: anywhere;
+            white-space: normal;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+        }
+
         @media (max-width: 767px) {
             .footer .tw-mt-210-px{
                 margin-top:20px;
@@ -96,15 +128,15 @@
                 <div class="row justify-content-center">
                     <div class="col-lg-8">
                         <div>
-                            <h1 class="text-center tw-mb-6 text-neutral-950 h3">Blog Details</h1>
-                            <ul class="d-flex align-items-center justify-content-center tw-gap-4">
+                            <h1 class="blog-details-title text-center tw-mb-6 text-neutral-950 h3">{{ $blog->title }}</h1>
+                            <ul class="blog-details-breadcrumb d-flex align-items-center justify-content-center tw-gap-4">
                                 <li><a href="{{ route('home') }}" class="text-main-600 hover-text-main-700 tw-text-405">
                                         <i class="las la-home"></i> Home</a></li>
                                 <li><i class="text-main-600 hover-text-main-700 tw-text-405">/</i></li>
                                 <li><a href="{{ route('blog') }}"
                                         class="text-main-600 hover-text-main-700 tw-text-405">Blogs</a></li>
                                 <li><i class="text-main-600 hover-text-main-700 tw-text-405">/</i></li>
-                                <li><span class="text-main-600 hover-text-main-700 tw-text-405">{{ $blog->title }}</span></li>
+                                <li class="blog-details-breadcrumb-current"><span class="text-main-600 hover-text-main-700 tw-text-405">{{ $blog->title }}</span></li>
                             </ul>
                         </div>
                     </div>
@@ -141,9 +173,6 @@
                                 <span class="fw-normal tw-text-4 text-paragraph-500">{{ $blog->label }}</span>
                             @endif
                         </div>
-                        <h2 class="fw-bold text-neutral-950 tw-text-44-px tw-mb-6">
-                            {{ $blog->title }}
-                        </h2>
                         <template id="{{ $descriptionTemplateId }}">
                             {!! $blogDescription !!}
                         </template>

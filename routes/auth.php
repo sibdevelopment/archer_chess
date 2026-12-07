@@ -9,18 +9,21 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
+use App\Http\Middleware\RequireDesktopErpLogin;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
+                ->middleware(RequireDesktopErpLogin::class)
                 ->name('register');
 
-    Route::post('register', [RegisteredUserController::class, 'store']);
+    Route::post('register', [RegisteredUserController::class, 'store'])->middleware(RequireDesktopErpLogin::class);
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
+                ->middleware(RequireDesktopErpLogin::class)
                 ->name('login');
 
-    Route::post('login', [AuthenticatedSessionController::class, 'store']);
+    Route::post('login', [AuthenticatedSessionController::class, 'store'])->middleware(RequireDesktopErpLogin::class);
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
                 ->name('password.request');
@@ -58,10 +61,11 @@ Route::middleware('auth')->group(function () {
                 ->name('logout');
 });
 
-Route::get('/student/login', [AuthenticatedSessionController::class ,'studentLoginPage'])->name('student.login');
-Route::post('/student/login/store', [AuthenticatedSessionController::class ,'studentLogin'])->name('student.login.store');
+Route::middleware(RequireDesktopErpLogin::class)->group(function () {
+    Route::get('/student/login', [AuthenticatedSessionController::class, 'studentLoginPage'])->name('student.login');
+    Route::post('/student/login/store', [AuthenticatedSessionController::class, 'studentLogin'])->name('student.login.store');
 
-
-Route::get('/coach/login', [AuthenticatedSessionController::class, 'coachLoginPage'])
-    ->name('coach.login')
-    ->middleware('auth'); // admin must be logged in
+    Route::get('/coach/login', [AuthenticatedSessionController::class, 'coachLoginPage'])
+        ->name('coach.login')
+        ->middleware('auth'); // admin must be logged in
+});

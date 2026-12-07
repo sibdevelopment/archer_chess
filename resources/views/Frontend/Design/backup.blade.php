@@ -6,8 +6,6 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="description"
         content="Kidschool - Education, Kindergarten, Preschool, and Children Learning Center HTML Template. Creative design, fully responsive, and easy to customize for daycare centers, nursery schools, and childcare institutions.">
-    <meta name="keywords"
-        content="Kidschool, Kindergarten, Preschool, Nursery, Daycare, Children Education, Kids Learning Center, School Website Template, Creative Kids Template, Bootstrap Kidschool">
     <meta name="robots" content="index, follow">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Title -->
@@ -2000,14 +1998,6 @@
                                                 <i class="ph-bold ph-caret-double-right"></i>
                                             </span>
                                             Privacy Policy
-                                        </a>
-
-                                        <a href="#0"
-                                            class="tw-text-4 text-paragraph-600 d-flex align-items-center tw-gap-2 hover-text-main-600 tw-duration-300">
-                                            <span class="tw-text-405">
-                                                <i class="ph-bold ph-caret-double-right"></i>
-                                            </span>
-                                            Shipping Policy
                                         </a>
 
                                         <a href="#0"

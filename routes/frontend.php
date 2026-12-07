@@ -13,7 +13,6 @@ Route::get('/privacy', [HomeController::class, 'privacy'])->name('privacy');
 Route::get('/cookie/policy', [HomeController::class, 'cookiePolicy'])->name('cookie.policy');
 Route::get('/terms', [HomeController::class, 'terms'])->name('terms');
 Route::get('/refund/policy', [HomeController::class, 'refundPolicy'])->name('refund.policy');
-Route::get('/shipping/policy', [HomeController::class, 'shippingPolicy'])->name('shipping.policy');
 Route::get('/thankyou', [HomeController::class, 'thankyou'])->name('thankyou');
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
 Route::get('/paynow', [HomeController::class, 'payNow'])->name('paynow');
@@ -22,6 +21,11 @@ Route::get('/gallery', [HomeController::class, 'gallery'])->name('gallery');
 Route::get('/chess-coaches', [HomeController::class, 'chessCoaches'])->name('chess.coaches');
 Route::get('/event', [HomeController::class, 'event'])->name('event');
 Route::get('/blog', [HomeController::class, 'blog'])->name('blog');
+Route::redirect(
+    '/blog/rcher-chess-academy-opening-guide-2026',
+    '/blog/archer-chess-academy-opening-guide-2026',
+    301
+);
 Route::get('/blog/{slug}', [HomeController::class, 'blogDetails'])->name('blog.details');
 Route::redirect('/online-chess-course-for-beginners', '/online-chess-classes-for-beginners', 301);
 Route::get('/online-chess-classes-for-beginners', [HomeController::class, 'newBeginnerCourse'])->name('explore.course.details.beginner');
@@ -46,7 +50,6 @@ Route::get('/design/policy/privacy', [HomeController::class, 'newPrivacy'])->nam
 Route::get('/design/policy/cookie', [HomeController::class, 'cookiePolicy'])->name('design.policy.cookie');
 Route::get('/design/policy/terms', [HomeController::class, 'newTerms'])->name('design.policy.terms');
 Route::get('/design/policy/refund', [HomeController::class, 'newRefundPolicy'])->name('design.policy.refund');
-Route::get('/design/policy/shipping', [HomeController::class, 'newShippingPolicy'])->name('design.policy.shipping');
 
 Route::get('/design/course/beginners', [HomeController::class, 'newBeginnerCourse'])->name('design.course.beginners');
 Route::get('/design/course/intermediate', [HomeController::class, 'newIntermediateCourse'])->name('design.course.intermediate');

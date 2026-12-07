@@ -128,10 +128,6 @@ class HomeController extends Controller
     {
         return view('Frontend.Design.Policy.refund');
     }
-    public function newShippingPolicy()
-    {
-        return view('Frontend.Design.Policy.shipping');
-    }
     // Course details pages
     public function newBeginnerCourse()
     {
@@ -200,11 +196,6 @@ class HomeController extends Controller
         return view('Frontend.Design.Policy.refund');
     }
 
-    public function shippingPolicy()
-    {
-        return view('Frontend.Design.Policy.shipping');
-    }
- 
     public function blog()
     {
         $blogs = Blog::where('status', 'ACTIVE')->orderBy('date', 'desc')->get();

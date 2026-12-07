@@ -1,9 +1,6 @@
 @extends('layouts.revamp')
 @section('title', 'Our FIDE-Rated Online Chess Coaches - Archer Chess Academy')
 @section('description', 'Meet FIDE-rated online chess coaches. Learn chess online with experienced coaches offering structured chess coaching online for kids worldwide.')
-@section('head')
-    <link rel="canonical" href="https://www.archerchessacademy.com/chess-coaches">
-@endsection
 @section('content')
     <style>
         .coach-grid .tutor-image-frame {

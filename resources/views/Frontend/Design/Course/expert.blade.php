@@ -1,9 +1,6 @@
 @extends('layouts.revamp')
 @section('title', 'Online Chess Classes for Expert - Archer Chess Academy')
 @section('description', 'Online expert chess course: sharpen calculation, decision-making, smart exchanges and fortress defence with coaches. Book a free trial class.')
-@section('head')
-    <link rel="canonical" href="https://www.archerchessacademy.com/online-chess-classes-for-expert">
-@endsection
 @section('content')
 <style>
      @media (max-width: 767px) {

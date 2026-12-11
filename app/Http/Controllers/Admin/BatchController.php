@@ -605,7 +605,40 @@ class BatchController extends Controller
 
 
 
-        // Anil-TTH5:30AM
+        if ($request->boolean('export_rows')) {
+            $query->withCount(['coachAttendances as export_completed_sessions' => function ($attendance) {
+                $attendance->where('status', 'COMPLETED');
+            }]);
+
+            $columns = ['status', 'name', 'kids_zone_name', 'timeline'];
+            $export = DataTables::eloquent($query)
+                ->skipPaging()
+                ->escapeColumns([])
+                ->addColumn('timeline', function ($batch) {
+                    $completed = $batch->export_completed_sessions + ((int) $batch->level_id === 2 ? 10 : 0);
+                    $timeline = ($batch->number_of_sessions ?: 0) . ' -> ' . $completed;
+
+                    if ($batch->status === 'ACTIVE') {
+                        $timeline .= ' (' . Carbon::parse($batch->start_date)->format('j, F Y')
+                            . ' - ' . Carbon::parse($batch->end_date)->format('j, F Y') . ')';
+                    }
+
+                    return $timeline;
+                });
+
+            if ($isAdminOrSuperAdmin) {
+                $query->with(['createdBy', 'updatedBy']);
+                $columns = array_merge($columns, ['created_by', 'updated_by', 'created_at', 'updated_at']);
+                $export
+                    ->editColumn('created_by', fn ($batch) => $batch->createdBy?->full_name ?? 'N/A')
+                    ->editColumn('updated_by', fn ($batch) => $batch->updatedBy?->full_name ?? 'N/A')
+                    ->editColumn('created_at', fn ($batch) => $batch->created_at?->copy()->setTimezone('Asia/Kolkata')->format('j, M Y h:i A'))
+                    ->editColumn('updated_at', fn ($batch) => $batch->updated_at?->copy()->setTimezone('Asia/Kolkata')->format('j, M Y h:i A'));
+            }
+
+            return $export->only($columns)->toJson();
+        }
+
         return DataTables::eloquent($query)
             ->editColumn('name', function ($batch) {
                 $today = Carbon::today()->toDateString();

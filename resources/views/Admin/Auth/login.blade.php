@@ -94,11 +94,11 @@
 										<h2 class="mb-3 fs-7 fw-bolder">Welcome to Archer Chess Academy</h2>
 										<p class=" mb-9">Your Admin Dashboard</p>
 									</div>
-									<form method="POST" action="{{ route('login') }}">
+									<form method="POST" action="{{ route('login') }}" autocomplete="off">
 										@csrf
 										<div class="mb-3">
 											<label for="exampleInputEmail1" class="form-label">E-Mail</label>
-											<input type="email" class="form-control" name="email"/>
+											<input type="email" class="form-control" name="email" autocomplete="off"/>
 											@error('email')
 												<span class="text-danger">{{ $message }}</span>
 											@enderror
@@ -106,7 +106,7 @@
 										</div>
 										<div class="mb-4">
 											<label for="exampleInputPassword1" class="form-label">Password</label>
-											<input type="password" class="form-control" name="password">
+											<input type="password" class="form-control" name="password" autocomplete="off">
 										</div> 
 										
 										@error('password')

@@ -378,27 +378,184 @@
 
 
         $(function() {
+            const dataUrl = @json(route('admin.batchs.data'));
+            const exportColumns = [
+                ['status', 'Status'],
+                ['name', 'Batch'],
+                ['kids_zone_name', 'Kids Zone Name'],
+                ['timeline', 'Completed Session (Timeline)'],
+                @if ($isAdminOrSuperAdmin)
+                    ['created_by', 'Created By'],
+                    ['updated_by', 'Updated By'],
+                    ['created_at', 'Created At'],
+                    ['updated_at', 'Updated At'],
+                @endif
+            ];
+
+            function applyBatchFilters(d) {
+                d._token = $('meta[name=csrf-token]').attr('content');
+                ['status', 'coach', 'level', 'student', 'country', 'weekday', 'batch_type'].forEach(function(key) {
+                    d[key] = $('#' + key).val();
+                });
+            }
+
+            function spreadsheetText(value) {
+                return /^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(value) ? "'" + value : value;
+            }
+
+            function printBatchRows(popup, rows) {
+                const doc = popup.document;
+                doc.title = 'Batch Manage';
+                const style = doc.createElement('style');
+                style.textContent = 'body{font:12px sans-serif;margin:20px}table{width:100%;border-collapse:collapse}' +
+                    'td,th{border:1px solid #ccc;padding:6px;text-align:left;overflow-wrap:anywhere}' +
+                    'thead{display:table-header-group}tr{break-inside:avoid}';
+                doc.head.appendChild(style);
+                const title = doc.createElement('h1');
+                title.textContent = 'Batch Manage';
+                doc.body.replaceChildren(title);
+                const table = doc.createElement('table');
+                const header = table.createTHead().insertRow();
+                rows[0].forEach(function(value) {
+                    const cell = doc.createElement('th');
+                    cell.textContent = value;
+                    header.appendChild(cell);
+                });
+                const body = table.createTBody();
+                rows.slice(1).forEach(function(values) {
+                    const row = body.insertRow();
+                    values.forEach(function(value) { row.insertCell().textContent = value; });
+                });
+                doc.body.appendChild(table);
+                popup.focus();
+                popup.print();
+            }
+
+            async function exportBatchRows(mode, table, button) {
+                const previous = table.ajax.params();
+                if (!previous) {
+                    toastr.info('Wait for the batch list to finish loading.');
+                    return;
+                }
+
+                const popup = mode === 'print' ? window.open('', '_blank') : null;
+                if (mode === 'print' && !popup) {
+                    toastr.error('Allow pop-ups to print the batch list.');
+                    return;
+                }
+                if (popup) {
+                    popup.opener = null;
+                    popup.document.body.textContent = 'Preparing batch list...';
+                }
+
+                button.prop('disabled', true);
+                try {
+                    const params = $.extend(true, {}, previous);
+                    applyBatchFilters(params);
+                    params.search.value = table.search();
+                    params.start = 0;
+                    params.export_rows = 1;
+                    const rowsPromise = Promise.resolve($.ajax({
+                        url: dataUrl,
+                        type: 'POST',
+                        data: params,
+                        dataType: 'json'
+                    })).then(function(response) {
+                        if (response.error || !Array.isArray(response.data)) {
+                            throw new Error('Invalid export response');
+                        }
+                        if (!response.data.length) {
+                            return [];
+                        }
+                        return [
+                            ['#', ...exportColumns.map(column => column[1])],
+                            ...response.data.map((row, index) => [
+                                String(index + 1),
+                                ...exportColumns.map(column => String(row[column[0]] ?? ''))
+                            ])
+                        ];
+                    });
+
+                    const clipboardText = rows => rows.map(row => row.map(value =>
+                        spreadsheetText(value.replace(/[\t\r\n]+/g, ' '))
+                    ).join('\t')).join('\n');
+                    let copyResult;
+                    if (mode === 'copy' && window.ClipboardItem && navigator.clipboard?.write) {
+                        const clipboardBlob = rowsPromise.then(rows => {
+                            if (!rows.length) {
+                                throw new Error('No rows to copy');
+                            }
+                            return new Blob([clipboardText(rows)], { type: 'text/plain' });
+                        });
+                        copyResult = Promise.resolve().then(() => navigator.clipboard.write([
+                            new ClipboardItem({ 'text/plain': clipboardBlob })
+                        ])).then(() => true, () => false);
+                    }
+
+                    const rows = await rowsPromise;
+                    if (!rows.length) {
+                        popup?.close();
+                        toastr.info('No batches match the current filters.');
+                        return;
+                    }
+                    if (mode === 'copy') {
+                        if (!copyResult || !await copyResult) {
+                            await navigator.clipboard.writeText(clipboardText(rows));
+                        }
+                        toastr.success('Copied ' + (rows.length - 1) + ' batches.');
+                    } else if (mode === 'print') {
+                        printBatchRows(popup, rows);
+                    } else {
+                        const csv = rows.map(row => row.map(value =>
+                            '"' + spreadsheetText(value).replace(/"/g, '""') + '"'
+                        ).join(',')).join('\r\n');
+                        const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' }));
+                        const link = document.createElement('a');
+                        link.href = url;
+                        link.download = 'batches.csv';
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    }
+                } catch (error) {
+                    popup?.close();
+                    toastr.error(mode === 'copy'
+                        ? 'Could not copy the batch list. Check clipboard permissions or download the CSV.'
+                        : 'Could not export the batch list. Please try again.');
+                } finally {
+                    button.prop('disabled', false);
+                }
+            }
+
+            function batchExportButton(mode, label) {
+                return {
+                    text: label,
+                    className: 'buttons-' + mode,
+                    action: function(event, table, node) {
+                        exportBatchRows(mode, table, node);
+                    }
+                };
+            }
+
             var dataTable = $('#datatable').DataTable({
                 dom: "Bfrtip",
-                buttons: ["copy", "csv", "excel", "pdf", "print"],
+                buttons: [
+                    batchExportButton('copy', 'Copy'),
+                    batchExportButton('csv', 'CSV'),
+                    'excel',
+                    'pdf',
+                    batchExportButton('print', 'Print')
+                ],
                 processing: true,
                 serverSide: true,
                 scrollCollapse: true,
                 scrollX: false,
                 pageLength: 100,
                 ajax: {
-                    url: '{!! route('admin.batchs.data') !!}',
+                    url: dataUrl,
                     type: 'POST',
-                    data: function(d) {
-                        d._token = $('meta[name=csrf-token]').attr('content');
-                        d.status = $('#status').val();
-                        d.coach = $('#coach').val();
-                        d.level = $('#level').val();
-                        d.student = $('#student').val();
-                        d.country = $('#country').val();
-                        d.weekday = $('#weekday').val();
-                        d.batch_type = $('#batch_type').val();
-                    }
+                    data: applyBatchFilters
                 },
                 columns: [{
                         data: 'DT_RowIndex',

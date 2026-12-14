@@ -625,50 +625,7 @@ class DashboardController extends Controller
             ];
         }
 
-        //Cover up Class
-        $coverupClasses = Coverupclass::where('new_coach_id', $coachId)
-            ->where('date', $date)
-            ->get();
-        $coverupClassBatchIds = $coverupClasses->pluck('batch_id')->toArray();
-        $coverupClassBatches  = Batch::with(['batchSchedules' => function ($query) use ($dayName, $date) {
-            $query->where('weekday', $dayName)
-                ->where('status', 'ACTIVE');
-        }])
-            ->withCount(['studentBatches as active_students_count' => function ($query) use ($date) {
-                $query->countableForClassOn($date);
-            }])
-            ->whereHas('studentBatches', function ($query) use ($date) {
-                $query->countableForClassOn($date);
-            })
-            ->whereIn('id', $coverupClassBatchIds)
-            ->where('status', 'ACTIVE')
-            ->get();
-
-        foreach ($coverupClassBatches as $batch) {
-            foreach ($batch->batchSchedules as $schedule) {
-                $status = $schedule->status;
-                $latest_batch_attendance = CoachAttendance::where('batch_id', $schedule->batch_id)
-                    // ->where('coach_id', $coachId)
-                    ->whereDate('date', $date)
-                    ->orderBy('id', 'desc')->first();
-                if ($latest_batch_attendance) {
-                    $status = $latest_batch_attendance->status;
-                } 
-                $combinedData[] = [
-                    'id'              => $batch->id,
-                    'name'            => $batch->name,
-                    'slot'            => Carbon::parse($schedule->from_time)->format('h:i A') . ' - ' . Carbon::parse($schedule->to_time)->format('h:i A'),
-                    'status'          => $status,
-                    'type'            => 'Coverup',
-                    'active_students' => $batch->active_students_count,
-                    'start_url' => optional($coverupClasses->firstWhere('batch_id', $batch->id))->start_url ?? $batch->start_url,
-                    'homework_link' => $latest_batch_attendance ? $latest_batch_attendance->homework_link : null,
-                    'attendance_exists' => $latest_batch_attendance ? true : false,
-                    'attendance_time' => $latest_batch_attendance ? $latest_batch_attendance->created_at->format('Y-m-d H:i:s') : null,
-                    'is_teachable' => ! in_array($status, ['CANCELLED', 'ON LEAVE', 'COVERED', 'HOLIDAY']),
-                ];
-            }
-        }
+        $combinedData = array_merge($combinedData, $this->coachCoverupScheduleItems($coachId, $todayDate, true));
 
         foreach ($combinedData as &$item) {
             $item['schedule_date'] = $item['schedule_date'] ?? $todayDate;
@@ -915,51 +872,7 @@ class DashboardController extends Controller
             ];
         }
 
-        //Cover up Class
-        // $coverupClasses = Coverupclass::where('new_coach_id', $coachId)
-        //     ->where('date', $date)
-        //     ->get();
-        $coverupClasses = Coverupclass::where('new_coach_id', $coachId)
-            ->whereDate('date', $date)
-            ->with(['batch.batchSchedules' => function ($query) use ($dayName) {
-                $query->where('weekday', $dayName)->where('status', 'ACTIVE');
-            }])
-            ->get();
-
-        foreach ($coverupClasses as $coverup) {
-            $batch = $coverup->batch;
-
-            if (!$batch || $batch->status !== 'ACTIVE') continue;
-
-            foreach ($batch->batchSchedules as $schedule) {
-                $status = $schedule->status;
-
-                $latestAttendance = CoachAttendance::where('batch_id', $batch->id)
-                    ->whereDate('date', $date)
-                    ->orderBy('id', 'desc')
-                    ->first();
-
-                if ($latestAttendance) {
-                    $status = $latestAttendance->status;
-                }
-
-                $combinedData[] = [
-                    'id'              => $batch->id,
-                    'name'            => $batch->name,
-                    'slot'            => Carbon::parse($schedule->from_time)->format('h:i A') . ' - ' . Carbon::parse($schedule->to_time)->format('h:i A'),
-                    'status'          => $status,
-                    'type'            => 'COVERUP',
-                    'coverup'         => 'Yes',
-                    'active_students' => $batch->studentBatches()
-                                                ->where('status', 'ACTIVE')
-                                                ->where('start_date', '<=', $date)
-                                                ->where('end_date', '>=', $date)
-                                                ->count(),
-                    'start_url'       => route('admin.dashboard.coverupClass.start', ['coverup' => $coverup->id]),
-                    'is_teachable'    => ! in_array($status, ['CANCELLED', 'ON LEAVE', 'COVERED', 'HOLIDAY']),
-                ];
-            }
-        }
+        $combinedData = array_merge($combinedData, $this->coachCoverupScheduleItems($coachId, $date));
 
         foreach ($combinedData as &$item) {
             $item['schedule_date'] = $item['schedule_date'] ?? $date;
@@ -1105,48 +1018,61 @@ class DashboardController extends Controller
             ];
         }
 
-        $coverupClasses = Coverupclass::where('new_coach_id', $coachId)
-            ->whereDate('date', $date)
-            ->with(['batch.batchSchedules' => function ($query) use ($dayName) {
-                $query->where('weekday', $dayName)->where('status', 'ACTIVE');
-            }])
-            ->get();
+        return array_merge($items, $this->coachCoverupScheduleItems($coachId, $date));
+    }
 
-        foreach ($coverupClasses as $coverup) {
+    private function coachCoverupScheduleItems(int $coachId, string $date, bool $requireCountableStudents = false): array
+    {
+        $dayName = Carbon::parse($date)->format('l');
+        $covers = Coverupclass::query()
+            ->where('new_coach_id', $coachId)
+            ->whereDate('date', $date)
+            ->with(['batch', 'batchSchedule'])
+            ->get();
+        $items = [];
+
+        foreach ($covers as $coverup) {
             $batch = $coverup->batch;
-            if (!$batch || $batch->status !== 'ACTIVE') {
+            $schedule = $coverup->batchSchedule;
+            if (! $batch || $batch->status !== 'ACTIVE' || ! $schedule
+                || (int) $schedule->batch_id !== (int) $batch->id
+                || $schedule->weekday !== $dayName || $schedule->status !== 'ACTIVE') {
                 continue;
             }
 
-            foreach ($batch->batchSchedules as $schedule) {
-                $latestAttendance = CoachAttendance::where('batch_id', $batch->id)
-                    ->whereDate('date', $date)
-                    ->orderBy('id', 'desc')
-                    ->first();
-                $status = $latestAttendance ? $latestAttendance->status : $schedule->status;
-
-                $items[] = [
-                    'id' => $batch->id,
-                    'name' => $batch->name,
-                    'slot' => Carbon::parse($schedule->from_time)->format('h:i A') . ' - ' . Carbon::parse($schedule->to_time)->format('h:i A'),
-                    'status' => $status,
-                    'type' => 'COVERUP',
-                    'coverup' => 'Yes',
-                    'active_students' => $batch->studentBatches()
-                        ->where('status', 'ACTIVE')
-                        ->where('start_date', '<=', $date)
-                        ->where('end_date', '>=', $date)
-                        ->count(),
-                    'start_url' => route('admin.dashboard.coverupClass.start', ['coverup' => $coverup->id]),
-                    'homework_link' => $latestAttendance ? $latestAttendance->homework_link : null,
-                    'attendance_exists' => (bool) $latestAttendance,
-                    'attendance_time' => $latestAttendance ? $latestAttendance->created_at->format('Y-m-d H:i:s') : null,
-                    'is_teachable' => ! in_array($status, ['CANCELLED', 'ON LEAVE', 'COVERED', 'HOLIDAY']),
-                    'schedule_date' => $date,
-                    'attendance_date' => $date,
-                    'is_one_to_one' => $batch->is_one_to_one,
-                ];
+            $students = $batch->studentBatches();
+            $activeStudents = $requireCountableStudents
+                ? $students->countableForClassOn($date)->count()
+                : $students->where('status', 'ACTIVE')->where('start_date', '<=', $date)->where('end_date', '>=', $date)->count();
+            if ($requireCountableStudents && ! $activeStudents) {
+                continue;
             }
+
+            $attendance = CoachAttendance::where('batch_id', $batch->id)
+                ->where('coach_id', $coachId)
+                ->whereDate('date', $date)
+                ->whereRaw('UPPER(type) = ?', ['COVERUP'])
+                ->latest('id')
+                ->first();
+            $status = $attendance?->status ?? $schedule->status;
+
+            $items[] = [
+                'id' => $batch->id,
+                'name' => $batch->name,
+                'slot' => Carbon::parse($schedule->from_time)->format('h:i A') . ' - ' . Carbon::parse($schedule->to_time)->format('h:i A'),
+                'status' => $status,
+                'type' => 'COVERUP',
+                'coverup' => 'Yes',
+                'active_students' => $activeStudents,
+                'start_url' => route('admin.dashboard.coverupClass.start', ['coverup' => $coverup->id]),
+                'homework_link' => $attendance?->homework_link,
+                'attendance_exists' => $attendance !== null,
+                'attendance_time' => $attendance?->created_at?->format('Y-m-d H:i:s'),
+                'is_teachable' => ! in_array($status, ['CANCELLED', 'ON LEAVE', 'COVERED', 'HOLIDAY'], true),
+                'schedule_date' => $date,
+                'attendance_date' => $date,
+                'is_one_to_one' => $batch->is_one_to_one,
+            ];
         }
 
         return $items;

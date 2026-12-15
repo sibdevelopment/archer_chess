@@ -10,6 +10,7 @@ use App\Models\Student;
 use App\Models\DemoLead;
 use App\Models\Timezone;
 use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\Builder;
 use App\Models\DemoLeadEnquiry;
 use App\Models\LeadEnquiryCapiFeedback;
 use App\Services\MetaCapi\LeadEnquiryFeedbackService;
@@ -148,27 +149,17 @@ class LeadEnquiryController extends Controller
     
     public function index()
     {
-        return view('Admin.LeadEnquiries.index');
+        $countryUpdateOptions = $this->countryUpdateOptions(Auth::user());
+
+        return view('Admin.LeadEnquiries.index', compact('countryUpdateOptions'));
     }
 
     public function data(Request $request)
     {
         $user = Auth::user();
-        $query = DemoLeadEnquiry::where('id', '!=', 0)->where('is_hide', $request->is_hide)->orderByDesc('id');
-
-        /*
-        * What: Filter enquiries based on the authenticated user's role and associated countries.
-        * Why: To ensure that users only see enquiries relevant to their assigned countries, unless they are SuperAdmin.
-        */
-        if (!$user->roles()->where('name', 'SuperAdmin')->exists()) {
-            $countries = $user->roles()->pluck('countries')->flatten()->filter()->first();
-            if ($countries) {
-                $countriesArray = json_decode($countries, true);
-                if (is_array($countriesArray) && !empty($countriesArray)) {
-                    $query->whereIn('country', $countriesArray);
-                }
-            }
-        }
+        $query = $this->visibleEnquiries($user)->where('id', '!=', 0)->where('is_hide', $request->is_hide)->orderByDesc('id');
+        $canViewFeedback = $user->can('leadenquiry-view') || $user->can('leadenquiry-update');
+        $canUpdateCountry = $user->can('leadenquiry-update') && $this->countryUpdateOptions($user) !== [];
 
         if ($request->status) {
             $query->where('status', $request->status);
@@ -203,21 +194,28 @@ class LeadEnquiryController extends Controller
         }
 
         return DataTables::eloquent($query)
-            ->addColumn('action', function ($enquiry) {
+            ->addColumn('action', function ($enquiry) use ($canViewFeedback, $canUpdateCountry) {
                 // Basic buttons
                 $show = '<a href="' . route('admin.leadenquiries.show', ['leadenquiry' => $enquiry->id]) . '" class="badge bg-info fs-1 modal-one-btn" data-entity="leadenquiries" data-title="DemoLeadEnquiry" data-route-key="' . $enquiry->id . '"><i class="fa fa-eye"></i></a>';
 
-                $feedback = '<button type="button" class="badge border-0 bg-primary fs-1 capi-feedback-btn"'
+                $feedback = $canViewFeedback ? '<button type="button" class="badge border-0 bg-primary fs-1 capi-feedback-btn"'
                     . ' data-url="' . route('admin.leadenquiries.capi-feedback.history', $enquiry->id) . '"'
                     . ' data-name="' . e(trim(($enquiry->kids_first_name ?? '') . ' ' . ($enquiry->kids_last_name ?? ''))) . '"'
                     . ' title="CAPI feedback" aria-label="CAPI feedback">'
-                    . '<i class="ti ti-message-report"></i></button>';
+                    . '<i class="ti ti-message-report"></i></button>' : '';
 
 
                 // If lead already hidden
                 if ($enquiry->is_hide == 1) {
                     return '<span class="badge bg-danger fs-1">Already Deleted</span> ' . $show;
                 }
+
+                $country = $canUpdateCountry && $this->canCorrectCountry($enquiry)
+                    ? '<button type="button" class="badge border-0 bg-primary fs-1 lead-country-btn"'
+                        . ' data-url="' . e(route('admin.leadenquiries.country.update', $enquiry->id)) . '"'
+                        . ' data-country="' . e(normalizeCountryValue($enquiry->country)) . '"'
+                        . ' title="Update Country" aria-label="Update Country"><i class="ti ti-world"></i></button>'
+                    : '';
 
                 // Basic buttons
 
@@ -252,7 +250,7 @@ class LeadEnquiryController extends Controller
 
                 // Return buttons
                 return '<div style="display:inline-flex; gap:5px;">'
-                    . $convert . $reject . $feedback . $show . $delete .
+                    . $convert . $reject . $feedback . $country . $show . $delete .
                     '</div>';
             })
 
@@ -519,6 +517,8 @@ class LeadEnquiryController extends Controller
 
     public function capiFeedbackHistory(DemoLeadEnquiry $leadenquiry)
     {
+        abort_unless($this->visibleEnquiries(Auth::user())->whereKey($leadenquiry->id)->exists(), 403);
+
         $feedbacks = $leadenquiry->capiFeedbacks()
             ->with('submittedBy:id,first_name,last_name')
             ->latest('id')
@@ -544,6 +544,8 @@ class LeadEnquiryController extends Controller
         DemoLeadEnquiry $leadenquiry,
         LeadEnquiryFeedbackService $feedbackService
     ) {
+        abort_unless($this->visibleEnquiries(Auth::user())->whereKey($leadenquiry->id)->exists(), 403);
+
         $validated = $request->validate([
             'outcome' => [
                 'required',
@@ -570,6 +572,62 @@ class LeadEnquiryController extends Controller
                 ? 'This feedback was already saved.'
                 : 'Lead feedback saved successfully.',
         ]);
+    }
+
+    public function updateCountry(Request $request, DemoLeadEnquiry $leadenquiry)
+    {
+        $user = $request->user();
+        $enquiries = $this->visibleEnquiries($user)->whereKey($leadenquiry->id);
+        abort_unless((clone $enquiries)->exists(), 403);
+
+        $validated = $request->validate([
+            'country' => ['required', 'string', Rule::in(array_keys($this->countryUpdateOptions($user)))],
+        ]);
+
+        DB::transaction(function () use ($enquiries, $validated) {
+            $lead = $enquiries->lockForUpdate()->first();
+            abort_unless($lead, 403);
+            abort_unless($this->canCorrectCountry($lead), 422, 'Only active Meta Instant Form enquiries can be updated.');
+
+            $lead->country = $validated['country'];
+            $lead->save();
+        });
+
+        return response()->json(['success' => true, 'message' => 'Lead country updated.']);
+    }
+
+    private function canCorrectCountry(DemoLeadEnquiry $lead): bool
+    {
+        return $lead->lead_source_label === 'Meta Instant Form'
+            && $lead->status === 'ACTIVE'
+            && (string) $lead->is_hide === '0';
+    }
+
+    private function visibleEnquiries(User $user): Builder
+    {
+        $countries = $this->restrictedCountries($user);
+
+        return DemoLeadEnquiry::query()->when($countries !== [], fn ($query) => $query->whereIn('country', $countries));
+    }
+
+    private function countryUpdateOptions(User $user): array
+    {
+        $countries = $this->restrictedCountries($user);
+        $options = availableCountryOptions();
+
+        return $countries === [] ? $options : array_intersect_key($options, array_flip(normalizeCountryValues($countries)));
+    }
+
+    private function restrictedCountries(User $user): array
+    {
+        if ($user->roles()->where('name', 'SuperAdmin')->exists()) {
+            return [];
+        }
+
+        $countries = $user->roles()->pluck('countries')->flatten()->filter()->first();
+        $decoded = $countries ? json_decode($countries, true) : null;
+
+        return is_array($decoded) ? $decoded : [];
     }
 
     /* * What: Soft delete a demo lead enquiry by marking it as hidden.

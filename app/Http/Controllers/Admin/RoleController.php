@@ -87,6 +87,7 @@ class RoleController extends Controller
     }
 
     public function update(Request $request,$role){
+        abort_if(in_array($role->name, ['SuperAdmin', 'Student'], true), 403);
         $this->rules['name'] = 'required|regex:/^[\pL\s\-]+$/u|unique:roles,name,'.$role->id;
         $request->validate($this->rules, $this->customMessages);
         
@@ -159,6 +160,7 @@ class RoleController extends Controller
     }
 
     public function permissionsUpdate(Request $request,Role $role){
+        abort_if($role->name === 'SuperAdmin' && ! $request->user()->hasRole('SuperAdmin'), 403);
         $role->syncPermissions($request->permissions);
         $users = User::role($role->name)->get();
         if(isset($users)){

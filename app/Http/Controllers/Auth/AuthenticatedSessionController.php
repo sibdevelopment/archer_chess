@@ -5,6 +5,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
 use App\Providers\RouteServiceProvider;
+use App\Support\StaffGooglePolicy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,6 +21,12 @@ class AuthenticatedSessionController extends Controller
     {
         // dd($request->all());
         if ($request->has('user_id')) {
+            if (StaffGooglePolicy::enabled()) {
+                abort_unless(StaffGooglePolicy::isSuperAdmin(Auth::user()) && Auth::user()->status === 'ACTIVE', 403);
+                $id = $request->validate(['user_id' => 'required|integer'])['user_id'];
+                $student = User::findOrFail($id);
+                abort_unless(StaffGooglePolicy::isStudent($student), 403);
+            }
             // dd($request->impersonate);
 
             // Store admin id (for revert)
@@ -41,6 +48,7 @@ class AuthenticatedSessionController extends Controller
     
     public function coachLoginPage(Request $request)
     {
+        abort_if(StaffGooglePolicy::enabled(), 403);
         abort_unless(Auth::check(), 403);
 
         if ($request->filled('user_id')) {
@@ -116,7 +124,7 @@ class AuthenticatedSessionController extends Controller
 
         $user = User::where('device_id', $request->password)->where('mobile', $request->mobile)->first();
         // $user = User::where('mobile', $request->mobile)->first();
-        if (! $user) {
+        if (! $user || (StaffGooglePolicy::enabled() && ! StaffGooglePolicy::isStudent($user))) {
             return back()->with('error', 'Invalid login credentials');
         }
 
@@ -131,6 +139,7 @@ class AuthenticatedSessionController extends Controller
         }
 
         Auth::login($user);
+        $request->session()->regenerate();
         return redirect()->intended(RouteServiceProvider::STUDENTHOME);
     }
 

@@ -9,6 +9,8 @@ use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 
 class User extends Authenticatable
@@ -46,6 +48,18 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'parent_id' => 'array',
     ];
+
+    protected static function booted(): void
+    {
+        static::updated(function (User $user) {
+            if (config('services.google.enabled') && $user->wasChanged('status')) {
+                DB::table('staff_google_accounts')->where('user_id', $user->getKey())->update([
+                    'session_key' => (string) Str::uuid(),
+                    'updated_at' => now(),
+                ]);
+            }
+        });
+    }
 
     public function getchildrens()
     {

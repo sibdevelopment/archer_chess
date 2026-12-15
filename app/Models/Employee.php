@@ -6,6 +6,7 @@ use App\Models\BaseModel;
 
 class Employee extends BaseModel
 {
+    protected $hidden = ['decrypt_password'];
     protected $fillable = ['user_id','decrypt_password',    'camera_consented','camera_available','camera_snapshot_path' ];
 
     public function user(){

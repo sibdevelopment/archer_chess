@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Coach extends BaseModel
 {
+    protected $hidden = ['decrypt_password'];
     protected $table = 'coachs';
     protected $fillable = [
         'status',

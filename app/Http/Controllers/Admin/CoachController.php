@@ -111,7 +111,7 @@ class CoachController extends Controller
                     // $delete = '<a href="#" title="Delete"   class="badge bg-danger fs-1 delete-btn"  data-coach-id="' . $coach->id . '"><i class="fa fa-trash  fs-1"></i></a>';
                 }
 
-                $coachLogin = '<a href="' 
+                $coachLogin = config('services.google.enabled') ? '' : '<a href="'
                     . route('coach.login', ['user_id' => $coach->user->id]) 
                     . '" title="Login as Coach" class="badge bg-secondary fs-1" target="_blank">
                     <i class="fa fa-sign-in-alt"></i>
@@ -252,6 +252,10 @@ class CoachController extends Controller
 
     public function store(Request $request)
     {
+        $googleOnly = config('services.google.enabled');
+        if ($googleOnly) {
+            $this->rules['password'] = $this->rules['password_confirmation'] = 'prohibited';
+        }
         // dd($request->all());
         $request->validate($this->rules, $this->customMessages);
         $request->merge([
@@ -262,7 +266,7 @@ class CoachController extends Controller
         $user = new User;
         $user->fill($request->except('status'));
         $user->status = $request->status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE';
-        $user->password = bcrypt($request->password);
+        $user->password = bcrypt($googleOnly ? \Illuminate\Support\Str::random(48) : $request->password);
         $user->save();
 
         // Assign the 'Coach' role to the user ::
@@ -299,6 +303,9 @@ class CoachController extends Controller
         $this->rules['mobile'] = 'required|digits:10|unique:users,mobile,' . $coach->user->id;
         $this->rules['password'] = 'sometimes|nullable|min:6';
         $this->rules['password_confirmation'] = 'sometimes|nullable|same:password';
+        if (config('services.google.enabled')) {
+            $this->rules['password'] = $this->rules['password_confirmation'] = 'prohibited';
+        }
         // $this->rules['zoom_user_id'] = 'sometimes|nullable|unique:coachs,zoom_user_id,' . $coach->id;
         $this->rules['portal_id'] = 'sometimes|nullable|unique:coachs,portal_id,' . $coach->id;
 
@@ -307,14 +314,16 @@ class CoachController extends Controller
             'country' => normalizeCountryValues($request->input('country', [])),
         ]);
         $user = User::find($coach->user_id);
-        $user->fill($request->except('status'));
+        $user->fill($request->except(['status', 'password']));
         $user->status = $request->status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE';
         if ($request->password) {
             $user->password = bcrypt($request->password);
         }
         $user->save();
         $coach->fill($request->all());
-        if ($request->password) {
+        if (config('services.google.enabled')) {
+            $coach->decrypt_password = null;
+        } elseif ($request->password) {
             $coach->decrypt_password = $request->password;
         }
 

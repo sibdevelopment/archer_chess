@@ -120,6 +120,7 @@ Coach
                             </select>
                             <div id="status-error" style="color:red"></div>
                         </div>
+                        @unless (config('services.google.enabled'))
                         <div class="col-sm-12 col-md-6">
                             <label class="control-label col-form-label">Password</label>
                             <input type="text" class="form-control" placeholder="Password" name="password" value="{{ $decrypt_password ?? '' }}"/>
@@ -130,6 +131,7 @@ Coach
                             <input type="text" class="form-control" placeholder="Confirm Password" name="password_confirmation" value="{{ $decrypt_password ?? '' }}"/>
                             <div id="password_confirmation-error" style="color:red"></div>
                         </div>
+                        @endunless
                     </div>
                 </div>
                 <div class="card-footer">

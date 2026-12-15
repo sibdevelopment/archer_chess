@@ -18,6 +18,14 @@
             @endcan
 
             <!-- User Management -->
+            @if ($user->hasRole('SuperAdmin'))
+                <li class="sidebar-item">
+                    <a class="sidebar-link" href="{{ route('staff-google-accounts.index') }}">
+                        <span><i class="ti ti-user-check"></i></span>
+                        <span class="hide-menu">Staff Google Accounts</span>
+                    </a>
+                </li>
+            @endif
             @canany(['role-view', 'employee-view', 'coachs-view', 'students-view'])
                 <li class="nav-small-cap mt-2">
                     <i class="ti ti-dots nav-small-cap-icon fs-4"></i>

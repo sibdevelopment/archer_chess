@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Resources\User as UserResource;
+use App\Support\StaffGooglePolicy;
+use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
@@ -74,7 +76,7 @@ class AuthController extends Controller
             return response()->json(['errors' => $validator->messages()],400);
         }else{
             $user = User::where('mobile',$request->mobile)->first();
-            if($user){
+            if($user && StaffGooglePolicy::allowsLegacyApi($user)){
                 $random_number = 1234;
                 $user->password = Hash::make($random_number);
                 $user->device_id = $request->device_id;
@@ -111,7 +113,10 @@ class AuthController extends Controller
             return response()->json(['errors' => $validator->messages()],400);
         }else{
             $credentials = ['mobile' => $request->mobile,'password' => $request->otp];
-            if(\Auth::attempt($credentials)){
+            $authenticated = StaffGooglePolicy::enabled()
+                ? Auth::attemptWhen($credentials, fn (User $user) => StaffGooglePolicy::allowsLegacyApi($user))
+                : Auth::attempt($credentials);
+            if($authenticated){
                 $user = $request->user();
                 $tokenResult = $user->createToken('Personal Access Token');
                 $token = $tokenResult->token;
@@ -145,7 +150,7 @@ class AuthController extends Controller
             return response()->json(['errors' => $validator->messages()],400);
         }else{
             $user = User::where('mobile',$request->mobile)->first();
-            if($user){
+            if($user && StaffGooglePolicy::allowsLegacyApi($user)){
                 $random_number = rand(1111,9999);
                 $user->password = Hash::make($random_number);
                 $user->save();

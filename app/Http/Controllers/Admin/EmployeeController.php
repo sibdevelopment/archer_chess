@@ -105,12 +105,16 @@ class EmployeeController extends Controller
 
     public function store(Request $request)
     {
+        $googleOnly = config('services.google.enabled');
+        if ($googleOnly) {
+            $this->rules['password'] = $this->rules['password_confirmation'] = 'prohibited';
+        }
         $this->rules['roles.*'] = $this->activeRoleRule();
         $request->validate($this->rules, $this->customMessages);
 
         $user = new User;
         $user->fill($request->all());
-        $user->password = bcrypt($request->password);
+        $user->password = bcrypt($googleOnly ? \Illuminate\Support\Str::random(48) : $request->password);
         
         $user->student_fees_edit = $request->has('student_fees_edit') ? 'YES' : 'NO';
         $user->batch_edit = $request->batch_edit ?? 'NO'; 
@@ -153,17 +157,23 @@ class EmployeeController extends Controller
 
     public function update(Request $request, $employee)
     {
+        abort_if($employee->user->hasRole('SuperAdmin'), 403);
         $this->rules['email'] = 'required|email|unique:users,email,' . $employee->user->id;
         $this->rules['mobile'] = 'required|digits:10|unique:users,mobile,' . $employee->user->id;
         $this->rules['password'] = 'nullable|min:6';
         $this->rules['password_confirmation'] = 'nullable|same:password';
+        if (config('services.google.enabled')) {
+            $this->rules['password'] = $this->rules['password_confirmation'] = 'prohibited';
+        }
         $this->rules['roles.*'] = $this->activeRoleRule();
 
         $request->validate($this->rules, $this->customMessages);
 
         $user = User::find($employee->user->id);
-        $user->fill($request->all());
-        $user->password = bcrypt($request->password);
+        $user->fill($request->except('password'));
+        if ($request->filled('password')) {
+            $user->password = bcrypt($request->password);
+        }
 
         $user->student_fees_edit = $request->has('student_fees_edit') ? 'YES' : 'NO';
         $user->batch_edit = $request->batch_edit ?? 'NO';
@@ -181,7 +191,9 @@ class EmployeeController extends Controller
         $user->syncPermissions($permissions);
 
         $employee->fill($request->all());
-        if ($request->password) {
+        if (config('services.google.enabled')) {
+            $employee->decrypt_password = null;
+        } elseif ($request->password) {
             $employee->decrypt_password = $request->password;
         }
         $employee->save();
@@ -216,7 +228,7 @@ class EmployeeController extends Controller
     {
         return [
             'required',
-            Rule::exists('roles', 'name')->where('status', 'ACTIVE'),
+            Rule::exists('roles', 'name')->where('status', 'ACTIVE')->whereNotIn('name', ['SuperAdmin', 'Student']),
         ];
     }
 
@@ -224,6 +236,7 @@ class EmployeeController extends Controller
     {
         $employee = Employee::findByKey($request->route_key);
         $user = User::find($employee->user_id);
+        abort_if($user->hasRole('SuperAdmin'), 403);
         $user->status = $request->status;
         $user->save();
 

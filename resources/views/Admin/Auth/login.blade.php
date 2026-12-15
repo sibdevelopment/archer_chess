@@ -94,6 +94,14 @@
 										<h2 class="mb-3 fs-7 fw-bolder">Welcome to Archer Chess Academy</h2>
 										<p class=" mb-9">Your Admin Dashboard</p>
 									</div>
+									@if (config('services.google.enabled'))
+										<a href="{{ route('google.staff.redirect') }}" class="btn btn-outline-primary w-100 py-8 mb-3">Sign in with Google</a>
+										@error('google')
+											<p class="text-danger" role="alert">{{ $message }}</p>
+										@enderror
+										<details class="mt-3 mb-4" @if ($errors->has('email') || $errors->has('password')) open @endif>
+											<summary class="mb-3">Super Admin password sign-in</summary>
+									@endif
 									<form method="POST" action="{{ route('login') }}" autocomplete="off">
 										@csrf
 										<div class="mb-3">
@@ -116,6 +124,9 @@
 											
 										<button type="submit" class="btn btn-primary w-100 py-8 mb-4 rounded-2">Sign In</button>
 									</form>
+									@if (config('services.google.enabled'))
+										</details>
+									@endif
 								</div>
 							</div>
 						</div>

@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
+use App\Http\Controllers\Auth\GoogleStaffLoginController;
+use App\Http\Controllers\Admin\StaffGoogleAccountController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
 use App\Http\Controllers\Auth\NewPasswordController;
@@ -22,6 +24,11 @@ Route::middleware('guest')->group(function () {
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
+    Route::middleware('throttle:20,1')->group(function () {
+        Route::get('auth/google', [GoogleStaffLoginController::class, 'redirect'])->name('google.staff.redirect');
+        Route::get('auth/google/callback', [GoogleStaffLoginController::class, 'callback'])->name('google.staff.callback');
+    });
+
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
                 ->name('password.request');
 
@@ -36,6 +43,10 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('admin/staff-google-accounts', [StaffGoogleAccountController::class, 'index'])->name('staff-google-accounts.index');
+    Route::put('admin/staff-google-accounts/{staffId}', [StaffGoogleAccountController::class, 'update'])->whereNumber('staffId')->name('staff-google-accounts.update');
+    Route::delete('admin/staff-google-accounts/{staffId}', [StaffGoogleAccountController::class, 'destroy'])->whereNumber('staffId')->name('staff-google-accounts.destroy');
+
     Route::get('verify-email', EmailVerificationPromptController::class)
                 ->name('verification.notice');
 

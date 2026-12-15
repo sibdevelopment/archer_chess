@@ -260,6 +260,7 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
+                        @can('leadenquiry-update')
                         <div class="mb-3">
                             <label class="form-label d-block">Decision</label>
                             <div class="btn-group" role="group" aria-label="Lead feedback decision">
@@ -278,6 +279,7 @@
                             <textarea class="form-control" id="capiFeedbackNote" name="note" rows="4" maxlength="2000" required></textarea>
                             <div class="text-danger small mt-1" id="feedbackNoteError"></div>
                         </div>
+                        @endcan
                         <div class="border-top pt-3">
                             <h6 class="fw-semibold">Feedback history</h6>
                             <div id="capiFeedbackHistory" class="d-grid gap-2"></div>
@@ -285,12 +287,43 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn bg-light-secondary" data-bs-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary">Save Feedback</button>
+                        @can('leadenquiry-update')
+                            <button type="submit" class="btn btn-primary">Save Feedback</button>
+                        @endcan
                     </div>
                 </div>
             </form>
         </div>
     </div>
+
+    @can('leadenquiry-update')
+        <div class="modal fade" id="leadCountryModal" tabindex="-1" aria-labelledby="leadCountryModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <form id="leadCountryForm" class="modal-content">
+                    @csrf
+                    @method('PATCH')
+                    <div class="modal-header border-bottom">
+                        <h5 class="modal-title" id="leadCountryModalLabel">Update Country</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <label class="form-label" for="leadCountryValue">Country</label>
+                        <select class="form-select" name="country" id="leadCountryValue" required>
+                            <option value="">Select Country</option>
+                            @foreach ($countryUpdateOptions as $value => $label)
+                                <option value="{{ $value }}">{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        <div id="leadCountryError" class="text-danger small mt-1" role="alert"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn bg-light-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Save Country</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endcan
 
     <script src="/backend/dist/libs/bootstrap-material-datetimepicker/node_modules/moment/moment.js"></script>
     <script src="/backend/dist/libs/daterangepicker/daterangepicker.js"></script>
@@ -571,6 +604,40 @@
                             $('#feedbackNoteError').text(errors.note ? errors.note[0] : '');
                         }
                         toastr.error((xhr.responseJSON && xhr.responseJSON.message) || 'Unable to save feedback.');
+                    })
+                    .always(function() {
+                        $button.prop('disabled', false);
+                    });
+            });
+
+            $(document).on('click', '.lead-country-btn', function() {
+                var $button = $(this);
+                $('#leadCountryForm').attr('action', $button.attr('data-url'));
+                var $country = $('#leadCountryValue');
+                $country.val($button.attr('data-country'));
+                if (!$country.val()) {
+                    $country.val('');
+                }
+                $('#leadCountryError').text('');
+                $('#leadCountryModal').modal('show');
+            });
+
+            $('#leadCountryForm').on('submit', function(e) {
+                e.preventDefault();
+                var $form = $(this);
+                var $button = $form.find('button[type="submit"]');
+                $('#leadCountryError').text('');
+                $button.prop('disabled', true);
+
+                $.post($form.attr('action'), $form.serialize(), null, 'json')
+                    .done(function(response) {
+                        $('#leadCountryModal').modal('hide');
+                        toastr.success(response.message);
+                        dataTable.ajax.reload(null, false);
+                    })
+                    .fail(function(xhr) {
+                        var json = xhr.responseJSON || {};
+                        $('#leadCountryError').text(json.errors?.country?.[0] || json.message || 'Unable to update country.');
                     })
                     .always(function() {
                         $button.prop('disabled', false);

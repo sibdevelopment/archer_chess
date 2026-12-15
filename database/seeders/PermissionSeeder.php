@@ -602,6 +602,7 @@ class PermissionSeeder extends Seeder
                     'rejectTheDemoLead',
                     'convertForm',
                     'convertStore',
+                    'capiFeedbackHistory',
                 ],
                 'leadenquiry-store' => [
                     'create',
@@ -614,6 +615,9 @@ class PermissionSeeder extends Seeder
                     'edit',
                     'update',
                     'changeStatus',
+                    'capiFeedbackHistory',
+                    'storeCapiFeedback',
+                    'updateCountry',
                     'destroy',
                     'convertToDemoLead',
                     'rejectTheDemoLead',

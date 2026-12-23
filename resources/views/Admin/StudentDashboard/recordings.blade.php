@@ -113,11 +113,14 @@
                                             </p>
                                         </td>
                                         <td>
-                                            <p class="fs-3 text-dark mb-0">
-                                                @if (!empty($attendance->chapter_name))
-                                                    {{ $attendance->chapter_name }}
-                                                @endif
-                                            </p>
+                                            <div class="fs-3 text-dark">
+                                                @include('Admin.partials.compact-table-text', [
+                                                    'text' => $attendance->chapter_name,
+                                                    'limit' => 28,
+                                                    'modalId' => 'recording-class-modal',
+                                                    'buttonLabel' => 'Show full class title',
+                                                ])
+                                            </div>
                                         </td>
                                         <td>
                                             <p class="fs-3 text-dark mb-0">
@@ -147,4 +150,5 @@
             </div>
         </div>
     </section>
+    @include('Admin.partials.table-text-modal', ['modalId' => 'recording-class-modal', 'title' => 'Class'])
 @endsection

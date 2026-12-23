@@ -190,11 +190,15 @@
     </div>
 </div>
 
+@include('Admin.partials.table-text-modal', ['modalId' => 'coach-countries-modal', 'title' => 'Countries'])
+
 <script type="text/javascript">
     $(function() {
         var dataTable = $('#datatable').DataTable({
             dom: "Bfrtip",
-            buttons: ["copy", "csv", "excel", "pdf", "print"],
+            buttons: ["copy", "csv", "excel", "pdf", "print"].map(function (button) {
+                return {extend: button, exportOptions: {orthogonal: 'export'}};
+            }),
             processing: true,
             serverSide: true,
             scrollCollapse: true,
@@ -218,7 +222,12 @@
                 {data: 'first_name',name: 'users.first_name', orderable: false},
                 {data: 'mobile',name: 'users.mobile', orderable: false},
                 {data: 'email',name: 'users.email', orderable: false},
-                {data: 'country',name: 'coachs.country', orderable: false},
+                {
+                    data: 'country', name: 'coachs.country', orderable: false,
+                    render: function (data, type, row) {
+                        return type === 'display' ? row.country_preview : data;
+                    }
+                },
 
                 {data: 'coachavailability',name: 'coachs.id', orderable: false, searchable: false},
                 // {data: 'zoom_id',name: 'coachs.zoom_id', orderable: false},

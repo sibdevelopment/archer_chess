@@ -87,9 +87,16 @@ class CoachController extends Controller
             ->editColumn('portal_password', function ($coach) {
                 return $coach->portal_password;
             })
-            ->editColumn('country', function ($batch) {
-                $countries = is_array($batch->country) ? implode(', ', $batch->country) : $batch->country;
-                return '<img src="/backend/dist/images/svgs/icon-connect.svg" width="20" height="20" class="" alt="" /> &nbsp; ' . $countries;
+            ->editColumn('country', function ($coach) {
+                return is_array($coach->country) ? implode(', ', $coach->country) : $coach->country;
+            })
+            ->addColumn('country_preview', function ($coach) {
+                return view('Admin.partials.compact-table-text', [
+                    'text' => is_array($coach->country) ? implode(', ', $coach->country) : $coach->country,
+                    'limit' => 24,
+                    'modalId' => 'coach-countries-modal',
+                    'buttonLabel' => 'Show all countries',
+                ])->render();
             })
             ->editColumn('status', function ($coach) {
                 $badgeColor = match ($coach->status) {
@@ -123,7 +130,7 @@ class CoachController extends Controller
                 return '<a href="/admin/coaches/' . $coach->route_key . '/coach_availabilities" class="badge bg-success fs-1"><i class="ti ti-box-multiple"></i> &nbsp; Availability </a>';
             })
             ->addIndexColumn()
-            ->rawColumns(['status', 'first_name', 'last_name', 'mobile', 'email', 'zoom_id','country','zoom_password', 'portal_id', 'portal_password', 'action', 'coachavailability', 'full_name'])
+            ->rawColumns(['status', 'first_name', 'last_name', 'mobile', 'email', 'zoom_id', 'country_preview', 'zoom_password', 'portal_id', 'portal_password', 'action', 'coachavailability', 'full_name'])
             ->setRowId('id')
             ->make(true);
     }

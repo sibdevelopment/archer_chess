@@ -66,6 +66,20 @@
             display: block;
             background: #000;
         }
+
+        #videos .youtube-short-embed {
+            width: 100%;
+            aspect-ratio: 9 / 16;
+            display: block;
+            border: 0;
+            background: #000;
+        }
+
+        #videos .videoSwiper {
+            width: 100%;
+            overflow: hidden;
+        }
+
         @media (max-width: 767px) {
             .gy-5{
                 --bs-gutter-y: 1.6rem;
@@ -987,96 +1001,30 @@
             </div>
             <div class="swiper videoSwiper">
                 <div class="swiper-wrapper">
-                    <div class="swiper-slide" data-aos="fade-up" data-aos-duration="600" data-aos-delay="100">
-                        <div class="our-teacher-thumb tw-transform-roted-1">
-                            <div class="position-relative bg-img">
-                                <video class="bg-img video-item" controls controlslist="nodownload" playsinline>
-                                    <source src="/frontend1/tcul-img/img/videos/testimonal-ad-3.mp4" type="video/mp4">
-                                    Your browser does not support the video tag.
-                                </video>
+                    @php
+                        $classVideoEmbeds = [
+                            'https://www.youtube.com/embed/5vCk5jnRkeQ',
+                            'https://www.youtube.com/embed/tbcz5C1LMrw',
+                            'https://www.youtube.com/embed/sfX4Pj-wCYc',
+                            'https://www.youtube.com/embed/Vp5YUrIT9zk',
+                            'https://www.youtube.com/embed/Nv6rXUuChOc',
+                        ];
+                    @endphp
+                    @foreach ($classVideoEmbeds as $index => $videoEmbedUrl)
+                        <div class="swiper-slide" data-aos="fade-up" data-aos-duration="600" data-aos-delay="100">
+                            <div class="our-teacher-thumb tw-transform-roted-1">
+                                <div class="position-relative bg-img">
+                                    <iframe class="youtube-short-embed"
+                                        src="{{ $videoEmbedUrl }}"
+                                        title="Online chess class video {{ $index + 1 }}"
+                                        loading="lazy"
+                                        referrerpolicy="strict-origin-when-cross-origin"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                        allowfullscreen></iframe>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="swiper-slide" data-aos="fade-up" data-aos-duration="600" data-aos-delay="100">
-                        <div class="our-teacher-thumb tw-transform-roted-1">
-                            <div class="position-relative bg-img">
-                                <video class="bg-img video-item" controls controlslist="nodownload" playsinline>
-                                    <source src="/frontend1/tcul-img/img/videos/testimonial-ad.mp4" type="video/mp4">
-                                    Your browser does not support the video tag.
-                                </video>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="swiper-slide" data-aos="fade-up" data-aos-duration="600" data-aos-delay="100">
-                        <div class="our-teacher-thumb tw-transform-roted-1">
-                            <div class="position-relative bg-img">
-                                <video class="bg-img video-item" controls controlslist="nodownload" playsinline>
-                                    <source src="/frontend1/tcul-img/img/videos/testimonial-ad2.mp4" type="video/mp4">
-                                    Your browser does not support the video tag.
-                                </video>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="swiper-slide" data-aos="fade-up" data-aos-duration="600" data-aos-delay="100">
-                        <div class="our-teacher-thumb tw-transform-roted-1">
-                            <div class="position-relative bg-img">
-                                <video class="bg-img video-item" controls controlslist="nodownload" playsinline>
-                                    <source src="/frontend1/tcul-img/img/videos/testimonial-ad4.mp4" type="video/mp4">
-                                    Your browser does not support the video tag.
-                                </video>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="swiper-slide" data-aos="fade-up" data-aos-duration="600" data-aos-delay="100">
-                        <div class="our-teacher-thumb tw-transform-roted-1">
-                            <div class="position-relative bg-img">
-                                <video class="bg-img video-item" controls controlslist="nodownload" playsinline>
-                                    <source src="/frontend1/tcul-img/img/videos/testimonial-ad5.mp4" type="video/mp4">
-                                    Your browser does not support the video tag.
-                                </video>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="swiper-slide" data-aos="fade-up" data-aos-duration="600" data-aos-delay="100">
-                        <div class="our-teacher-thumb tw-transform-roted-1">
-                            <div class="position-relative bg-img">
-                                <video class="bg-img video-item" controls controlslist="nodownload" playsinline>
-                                    <source src="/frontend1/tcul-img/img/videos/testimonial-ad2.mp4" type="video/mp4">
-                                    Your browser does not support the video tag.
-                                </video>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="swiper-slide" data-aos="fade-up" data-aos-duration="600" data-aos-delay="100">
-                        <div class="our-teacher-thumb tw-transform-roted-1">
-                            <div class="position-relative bg-img">
-                                <video class="bg-img video-item" controls controlslist="nodownload" playsinline>
-                                    <source src="/frontend1/tcul-img/img/videos/testimonal-ad-3.mp4" type="video/mp4">
-                                    Your browser does not support the video tag.
-                                </video>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="swiper-slide" data-aos="fade-up" data-aos-duration="600" data-aos-delay="100">
-                        <div class="our-teacher-thumb tw-transform-roted-1">
-                            <div class="position-relative bg-img">
-                                <video class="bg-img video-item" controls controlslist="nodownload" playsinline>
-                                    <source src="/frontend1/tcul-img/img/videos/testimonial-ad.mp4" type="video/mp4">
-                                    Your browser does not support the video tag.
-                                </video>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="swiper-slide" data-aos="fade-up" data-aos-duration="600" data-aos-delay="100">
-                        <div class="our-teacher-thumb tw-transform-roted-1">
-                            <div class="position-relative bg-img">
-                                <video class="bg-img video-item" controls controlslist="nodownload" playsinline>
-                                    <source src="/frontend1/tcul-img/img/videos/testimonial-ad3.mp4" type="video/mp4">
-                                    Your browser does not support the video tag.
-                                </video>
-                            </div>
-                        </div>
-                    </div>
+                    @endforeach
                 </div>
             </div>
         </div>
@@ -1732,7 +1680,7 @@
     <!-- Videos -->
    <script>
         var swiper = new Swiper(".videoSwiper", {
-            loop: false,
+            loop: true,
             spaceBetween: 24,
             initialSlide: 0,
 
@@ -1743,13 +1691,16 @@
 
             breakpoints: {
                 0: {
-                    slidesPerView: 2
+                    slidesPerView: 1,
+                    slidesPerGroup: 1
                 },
                 768: {
-                    slidesPerView: 2
+                    slidesPerView: 2,
+                    slidesPerGroup: 1
                 },
                 1024: {
-                    slidesPerView: 5
+                    slidesPerView: 4,
+                    slidesPerGroup: 1
                 }
             }
         });
